@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>معلم AI | المساعد التعليمي الذكي</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: "Segoe UI", Tahoma, "Arial", sans-serif;
+    background: linear-gradient(135deg, #0f3d3e 0%, #14532d 100%); color: #f8fafc;
+  }
+  .card {
+    width: min(92vw, 440px); padding: 36px 28px; text-align: center;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18);
+    border-radius: 20px; backdrop-filter: blur(8px);
+  }
+  h1 { margin: 0 0 6px; font-size: 1.9rem; }
+  .sub { margin: 0 0 22px; opacity: .85; }
+  .spinner {
+    width: 38px; height: 38px; margin: 0 auto 18px; border-radius: 50%;
+    border: 4px solid rgba(255,255,255,.25); border-top-color: #facc15;
+    animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #status { margin: 0 0 20px; line-height: 1.8; }
+  .btn {
+    display: none; padding: 12px 28px; border-radius: 12px; text-decoration: none;
+    background: #facc15; color: #1f2937; font-weight: 700; font-size: 1.05rem;
+  }
+  .btn.show { display: inline-block; }
+  footer { margin-top: 26px; font-size: .85rem; opacity: .7; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>معلم AI</h1>
+    <p class="sub">المساعد التعليمي الذكي</p>
+    <div class="spinner" id="spinner" aria-hidden="true"></div>
+    <p id="status" role="status">جارٍ تحويلك إلى معلم AI…</p>
+    <a class="btn" id="openBtn" href="#" rel="noreferrer">افتح معلم AI الآن</a>
+    <footer>برمجة وتصميم الأستاذ يعقوب المعمري</footer>
+  </main>
+<script>
+(function () {
+  var ALLOWED = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/;
+  var statusEl = document.getElementById('status');
+  var btn = document.getElementById('openBtn');
+  var spinner = document.getElementById('spinner');
+
+  function showFallback(msg, url) {
+    spinner.style.display = 'none';
+    statusEl.textContent = msg;
+    if (url) { btn.href = url; btn.classList.add('show'); }
+  }
+
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 10000);
+
+  fetch('./url.json?t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    .then(function (res) {
+      if (!res.ok) throw new Error('http ' + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      clearTimeout(timer);
+      var url = data && typeof data.url === 'string' ? data.url.trim() : '';
+      if (!ALLOWED.test(url)) {
+        showFallback('تعذّر تحديد رابط معلم AI الحالي. حاول مرة أخرى بعد قليل.');
+        return;
+      }
+      btn.href = url;
+      btn.classList.add('show');
+      window.location.replace(url);
+      setTimeout(function () {
+        showFallback('إذا لم يتم التحويل تلقائيًا، اضغط الزر أدناه.', url);
+      }, 4000);
+    })
+    .catch(function () {
+      clearTimeout(timer);
+      showFallback('تعذّر الوصول إلى رابط معلم AI. تحقق من الاتصال ثم أعد تحميل الصفحة.');
+    });
+})();
+</script>
+</body>
+</html>
